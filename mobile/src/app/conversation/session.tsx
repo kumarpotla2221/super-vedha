@@ -252,7 +252,9 @@ export default function Session() {
       setStatus("ready");
       if (prefs.sound && response) {
         setStatus("speaking");
-        await speak(
+        // Don't block the controls while the voice downloads; the learner can
+        // keep typing, tap Stop, or speak again at any time.
+        void speak(
           response,
           false,
           () => {
@@ -263,7 +265,9 @@ export default function Session() {
               if (alive.current) setStatus("speaking");
             },
           },
-        );
+        ).catch(() => {
+          if (alive.current) setStatus("ready");
+        });
       }
     } catch (e) {
       report(e);

@@ -63,7 +63,16 @@ export async function stopSpeaking() {
   finish = undefined;
   dispose?.();
   done?.();
-  await Speech.stop();
+  // Android's engine can take a long time to answer before it has started;
+  // never let stopping block the next action.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    Promise.resolve(Speech.stop()).catch(() => {}),
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, 1000);
+    }),
+  ]);
+  clearTimeout(timer);
 }
 export async function speak(
   text: string,
