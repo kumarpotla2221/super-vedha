@@ -1,0 +1,15 @@
+node_modules/
+mobile/node_modules/
+.npm-cache/
+.git/
+mobile/.git/
+mobile/.expo/
+mobile/dist/
+mobile/dist-android/
+backend/.env
+mobile/.env
+**/.env.local
+artifacts/
+output/
+docs/
+tests/

@@ -1,0 +1,6 @@
+import ts from 'typescript';import fs from 'node:fs';import path from 'node:path';
+const dir=path.resolve('mobile'),config=ts.readConfigFile(path.join(dir,'tsconfig.json'),ts.sys.readFile),parsed=ts.parseJsonConfigFileContent(config.config,ts.sys,dir);
+const host={getScriptFileNames:()=>parsed.fileNames,getScriptVersion:()=>'0',getScriptSnapshot:file=>fs.existsSync(file)?ts.ScriptSnapshot.fromString(fs.readFileSync(file,'utf8')):undefined,getCurrentDirectory:()=>dir,getCompilationSettings:()=>parsed.options,getDefaultLibFileName:opts=>ts.getDefaultLibFilePath(opts),fileExists:ts.sys.fileExists,readFile:ts.sys.readFile,readDirectory:ts.sys.readDirectory};
+const service=ts.createLanguageService(host);
+for(const fileName of parsed.fileNames.filter(f=>f.includes('/src/')||f.includes('\\src\\'))){const edits=service.organizeImports({type:'file',fileName},{},{});for(const file of edits){let text=fs.readFileSync(file.fileName,'utf8');for(const change of [...file.textChanges].sort((a,b)=>b.span.start-a.span.start))text=text.slice(0,change.span.start)+change.newText+text.slice(change.span.start+change.span.length);fs.writeFileSync(file.fileName,text);}}
+service.dispose();console.log('Organized TypeScript imports.');

@@ -1,0 +1,13 @@
+import fs from 'node:fs/promises';import {parse} from 'dotenv';import {GeminiProvider} from '../backend/dist/src/services/gemini.js';import {defaults} from '../backend/dist/shared/index.js';
+const env=parse(await fs.readFile('backend/.env'));const provider=new GeminiProvider({apiKey:env.GEMINI_API_KEY,textModel:env.GEMINI_TEXT_MODEL,liveModel:env.GEMINI_LIVE_MODEL,apiVersion:env.GEMINI_API_VERSION});
+const context={preferences:defaults,mode:'Guided Learning',topic:'Past-tense conversation practice',previousMistakes:[]};const results=[];
+async function check(name,fn){try{await fn();results.push({name,passed:true});console.log('PASS:',name);}catch(e){results.push({name,passed:false,status:e.status??null});console.log('FAIL:',name,String(e.message??'').replaceAll(env.GEMINI_API_KEY,'[redacted]').slice(0,400));}}
+await check('personalized lesson generation',async()=>{const r=await provider.lesson(context);if(!r.title||r.answer>=r.options.length)throw new Error('Invalid generated lesson.');});
+await check('transcript session analysis',async()=>{const r=await provider.summary({...context,messages:[{role:'user',text:'Yesterday I go to office.'},{role:'model',text:'What did you work on?'},{role:'user',text:'I built the contact page and tested it on my phone.'}]});if(!r.nextLesson||!r.positives.length)throw new Error('Missing useful summary.');});
+await check('real recorded-audio transcription',async()=>{
+ const response=await fetch('https://storage.googleapis.com/cloud-samples-data/speech/brooklyn_bridge.raw');if(!response.ok)throw new Error('Audio fixture download failed.');
+ const pcm=Buffer.from(await response.arrayBuffer()),wav=Buffer.alloc(44+pcm.length);wav.write('RIFF',0);wav.writeUInt32LE(36+pcm.length,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(16000,24);wav.writeUInt32LE(32000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(pcm.length,40);pcm.copy(wav,44);await fs.writeFile('artifacts/test-voice.wav',wav);
+ const transcript=await provider.transcribe(wav.toString('base64'),'audio/wav');if(!transcript.toLowerCase().includes('brooklyn'))throw new Error('The known speech fixture was not recognized as expected.');
+});
+let report;try{report=JSON.parse(await fs.readFile('artifacts/provider-verification.json','utf8'));}catch{report={results:[]};}
+for(const result of results){const index=report.results.findIndex(r=>r.name===result.name);if(index<0)report.results.push(result);else report.results[index]=result;}report.checkedAt=new Date().toISOString();await fs.writeFile('artifacts/provider-verification.json',JSON.stringify(report,null,2));if(results.some(r=>!r.passed))process.exitCode=1;

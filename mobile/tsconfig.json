@@ -1,0 +1,1 @@
+{"extends":"expo/tsconfig.base","compilerOptions":{"strict":true,"paths":{"@/*":["./src/*"]},"types":["react","react-native"],"lib":["ES2022","DOM"]},"include":["src/**/*.ts","src/**/*.tsx",".expo/types/**/*.ts","expo-env.d.ts"]}

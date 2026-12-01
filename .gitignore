@@ -1,0 +1,17 @@
+node_modules/
+.npm-cache/
+.expo/
+dist/
+web-build/
+coverage/
+*.log
+.env
+.env.local
+!.env.example
+mobile/android/
+mobile/ios/
+mobile/.git/
+artifacts/
+
+mobile/dist-android/
+output/

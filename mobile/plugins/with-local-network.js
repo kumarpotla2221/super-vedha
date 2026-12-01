@@ -1,0 +1,1 @@
+const {withAndroidManifest}=require('expo/config-plugins');module.exports=config=>withAndroidManifest(config,mod=>{const application=mod.modResults.manifest.application?.[0];if(application)application.$['android:usesCleartextTraffic']=process.env.EAS_BUILD_PROFILE==='production'?'false':'true';return mod;});

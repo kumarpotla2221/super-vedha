@@ -1,0 +1,30 @@
+{
+  "name": "@vedha/backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "start": "node dist/src/server.js",
+    "typecheck": "tsc --noEmit",
+    "check:ai": "tsx scripts/check-ai.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "@vedha/shared": "1.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.2.1",
+    "helmet": "^8.1.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.5",
+    "@types/node": "^24.10.0",
+    "tsx": "^4.20.6",
+    "typescript": "~6.0.3"
+  }
+}

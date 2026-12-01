@@ -1,0 +1,35 @@
+{
+  "name": "super-vedha",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "mobile",
+    "backend",
+    "shared"
+  ],
+  "scripts": {
+    "start": "npm run start -w mobile",
+    "backend": "npm run dev -w backend",
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w mobile",
+    "test": "vitest run --configLoader native",
+    "lint": "npm run lint -w mobile",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "assets": "node scripts/prepare-assets.mjs",
+    "preview:web": "node scripts/preview.mjs",
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "format": "prettier --write \"mobile/src/**/*.{ts,tsx}\" \"backend/src/**/*.ts\" \"shared/src/**/*.ts\" \"tests/**/*.ts\" \"*.md\"",
+    "setup": "node scripts/setup-local.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/supertest": "^6.0.3",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.1",
+    "rollup": "npm:@rollup/wasm-node@^4.69.1",
+    "sharp": "^0.34.5",
+    "supertest": "^7.1.4",
+    "vite": "^7.3.1",
+    "vitest": "^4.0.18"
+  },
+  "type": "module"
+}
